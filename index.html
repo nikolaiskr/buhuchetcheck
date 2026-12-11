@@ -619,147 +619,303 @@
 <script>
   'use strict';
 
+  const consultant = 'https://www.consultant.ru/document/cons_doc_LAW_';
   const byId = (id) => document.getElementById(id);
   const questions = JSON.parse(byId('questions').textContent).map(
     ([photo, doc, topic, title, paragraphs, sources]) => ({ photo, doc, topic, title, paragraphs, sources })
   );
-  const storageKey = 'uchet-zachet-photo-v1';
-  let drafts = {};
-  let canSave = true;
-  try {
-    drafts = JSON.parse(localStorage.getItem(storageKey)) || {};
-  } catch {
-    canSave = false;
-  }
-  let activeIndex = 0;
 
-  const heading = byId('question-heading');
-  const draft = byId('draft');
-  const reveal = byId('reveal');
-  const catalogToggle = byId('catalog-toggle');
-  const previous = byId('previous');
-  const next = byId('next');
-  const studyMode = byId('study-mode');
-  const matchMode = byId('match-mode');
+    const get = (id) => document.getElementById(id);
+    const heading = get('question-heading') || get('question');
+    const catalog = get('catalog-toggle') || get('list-toggle');
+    const matches = get('comparison') || get('matches');
+    const sources = get('refs') || get('sources');
+    const saveStatus = get('save') || get('save-status');
+    const draft = get('draft');
+    const answer = get('answer');
+    const reveal = get('reveal');
+    const previous = get('previous');
+    const next = get('next');
 
-  function element(tag, value) {
-    const node = document.createElement(tag);
-    node.textContent = value;
-    return node;
-  }
+    const tasks = {
+      8: [
+        'Долг поставщику — 50 000 ₽. С расчётного счёта перечислили 32 000 ₽. Составьте проводку и определите остаток долга.',
+        'Дт 60 Кт 51 — 32 000 ₽. Остаток долга — 18 000 ₽ (50 000 − 32 000).'
+      ],
+      12: [
+        'Организация приобрела материалы за 48 000 ₽. Доставка от отдельного перевозчика стоит 3 000 ₽. Суммы даны без НДС. Учёт ведётся на счёте 10 без счетов 15 и 16. Составьте проводки и рассчитайте фактическую себестоимость.',
+        'Дт 10 Кт 60 — 48 000 ₽ за материалы и Дт 10 Кт 60 — 3 000 ₽ за доставку. Аналитику ведут отдельно по поставщику и перевозчику. Фактическая себестоимость — 51 000 ₽.'
+      ],
+      18: [
+        'Незавершённое производство на начало месяца — 15 000 ₽, затраты за месяц — 90 000 ₽, на конец месяца осталось 20 000 ₽ незавершённого производства. Других списаний нет, счёт 40 не используют. Определите себестоимость выпуска и составьте проводку.',
+        'Себестоимость выпуска — 15 000 + 90 000 − 20 000 = 85 000 ₽. Дт 43 Кт 20 — 85 000 ₽.'
+      ],
+      21: [
+        'Организация отгрузила готовую продукцию за 122 000 ₽, в том числе НДС 22 000 ₽. Себестоимость — 60 000 ₽. Других продаж, коммерческих и управленческих расходов за месяц нет. Отразите продажу и начисление НДС, спишите себестоимость, рассчитайте прибыль от продаж и закройте результат месяца.',
+        'Дт 62 Кт 90‑1 — 122 000 ₽ (выручка). Дт 90‑3 Кт 68 — 22 000 ₽ (НДС). Дт 90‑2 Кт 43 — 60 000 ₽ (себестоимость). Прибыль от продаж — 122 000 − 22 000 − 60 000 = 40 000 ₽. Дт 90‑9 Кт 99 — 40 000 ₽ (прибыль за месяц).'
+      ]
+    };
 
-  function setCatalog(expanded) {
-    catalogToggle.setAttribute('aria-expanded', String(expanded));
-    byId('catalog-indicator').textContent = expanded ? '↑' : '↓';
-  }
-
-  const picks = questions.map((question, index) => {
-    const button = element('button', '');
-    button.className = 'question-pick';
-    button.type = 'button';
-    const number = element('span', String(question.photo).padStart(2, '0'));
-    number.className = 'number';
-    const check = element('span', '');
-    check.className = 'check';
-    button.append(number, element('span', question.title), check);
-    button.addEventListener('click', () => {
-      setCatalog(false);
-      selectQuestion(index, true);
-    });
-    const row = element('li', '');
-    row.append(button);
-    byId('question-list').append(row);
-    return { button, check };
-  });
-
-  function showAnswer(open) {
-    byId('answer').hidden = !open;
-    reveal.setAttribute('aria-expanded', String(open));
-    reveal.textContent = open ? 'Скрыть образец' : 'Показать образец';
-  }
-
-  function updateProgress() {
-    let count = 0;
-    questions.forEach((question, index) => {
-      const completed = Boolean(drafts[question.photo]?.trim());
-      const { check, button } = picks[index];
-      check.textContent = completed ? '✓' : '';
-      button.setAttribute('aria-label',
-        `№ ${question.photo}. ${question.title}${completed ? '. Ответ написан' : ''}`);
-      count += Number(completed);
-    });
-    byId('progress').value = count;
-    byId('progress-value').textContent = `${count} из ${questions.length}`;
-    byId('save').textContent = canSave ? 'Автосохранение в этом браузере' : 'Ответы хранятся до закрытия страницы';
-  }
-
-  function selectQuestion(index, focus = false) {
-    activeIndex = index;
-    const question = questions[index];
-    heading.textContent = question.title;
-    byId('topic').textContent = question.topic;
-    byId('position').textContent = `Вопрос ${index + 1} из ${questions.length}`;
-    byId('origin').textContent = question.doc === null
-      ? `№ ${question.photo} на фото · только на фотографии`
-      : `№ ${question.photo} на фото · № ${question.doc} в DOCX`;
-    draft.value = drafts[question.photo] || '';
-    byId('answer-text').replaceChildren(...question.paragraphs.map((text) => element('p', text)));
-    byId('refs').replaceChildren(...question.sources.map(([url, label]) => {
-      const link = element('a', label);
-      link.href = url;
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-      const row = element('li', '');
-      row.append(link);
-      return row;
-    }));
-    showAnswer(false);
-    picks.forEach(({ button }, itemIndex) => {
-      if (itemIndex === index) button.setAttribute('aria-current', 'true');
-      else button.removeAttribute('aria-current');
-    });
-    previous.disabled = index === 0;
-    next.disabled = index === questions.length - 1;
-    if (focus) heading.focus();
-  }
-
-  function selectMode(showMatches) {
-    studyMode.setAttribute('aria-pressed', String(!showMatches));
-    matchMode.setAttribute('aria-pressed', String(showMatches));
-    byId('study').hidden = showMatches;
-    byId('comparison').hidden = !showMatches;
-    if (showMatches) byId('match-heading').focus();
-    else heading.focus();
-  }
-
-  for (const question of questions) {
-    if (question.doc === null) {
-      byId('photo-only').textContent = `№ ${question.photo}. ${question.title}.`;
-      continue;
+    const storageKey = 'uchet-zachet-study-v2';
+    let state = { drafts: {}, reviews: {}, practice: {}, active: questions[0].photo };
+    function offlineStatus() {
+      saveStatus.textContent = 'Ответы и отметки хранятся до закрытия страницы.';
     }
-    const row = element('tr', '');
-    row.append(element('td', question.photo), element('td', question.doc), element('td', question.title));
-    byId('matching-rows').append(row);
-  }
 
-  draft.addEventListener('input', () => {
-    drafts[questions[activeIndex].photo] = draft.value;
     try {
-      localStorage.setItem(storageKey, JSON.stringify(drafts));
+      const saved = JSON.parse(localStorage.getItem(storageKey));
+      if (saved) {
+        state = { ...state, ...saved };
+      } else {
+        state.drafts = JSON.parse(localStorage.getItem('uchet-zachet-photo-v1')) || {};
+      }
+      saveStatus.textContent = 'Черновики, отметки и текущая карточка сохраняются в браузере.';
     } catch {
-      canSave = false;
+      offlineStatus();
     }
-    updateProgress();
-  });
-  catalogToggle.addEventListener('click', () => setCatalog(catalogToggle.getAttribute('aria-expanded') === 'false'));
-  reveal.addEventListener('click', () => showAnswer(byId('answer').hidden));
-  previous.addEventListener('click', () => selectQuestion(activeIndex - 1, true));
-  next.addEventListener('click', () => selectQuestion(activeIndex + 1, true));
-  studyMode.addEventListener('click', () => selectMode(false));
-  matchMode.addEventListener('click', () => selectMode(true));
 
-  selectQuestion(activeIndex);
-  updateProgress();
+    function save() {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(state));
+      } catch {
+        offlineStatus();
+      }
+    }
+
+    function node(tag, value = '', className = '') {
+      const element = document.createElement(tag);
+      element.textContent = value;
+      element.className = className;
+      return element;
+    }
+
+    function button(text, className = '') {
+      const element = node('button', text, className);
+      element.type = 'button';
+      return element;
+    }
+
+    function hasAnswer(text) {
+      const tokens = String(text ?? '').match(/[\p{L}\p{N}]+/gu) || [];
+      return tokens.length >= 2 && tokens.some((token) => /\p{L}{2,}/u.test(token));
+    }
+
+    const progress = get('progress');
+    const progressValue = get('progress-value');
+    progressValue.parentElement.querySelector('span').textContent = 'Темы поняты';
+    progress.setAttribute('aria-label', 'Количество понятых тем');
+    const totals = node('p', '', 'study-note');
+    totals.style.marginBottom = '0';
+    progress.after(totals);
+
+    const styles = node('style', `
+      .study-note { margin: 8px 0; color: #605e50; font-size: .85rem; }
+      .study-review, .study-practice { margin-top: 20px; padding-top: 15px; border-top: 1px solid #dfd9cb; }
+      .study-review button { margin: 0 6px 6px 0; padding: 8px 12px; border: 1px solid #bcb5a4; border-radius: 8px; background: #fffcf6; color: #24261e; }
+      .study-review button[aria-pressed="true"] { background: #444b32; color: white; }
+      .study-practice h3 { margin: 0 0 8px; }
+      .study-practice label { display: block; margin-bottom: 6px; font-weight: 700; }
+      .study-practice textarea { min-height: 100px; }
+      #practice-solution { margin-top: 12px; }
+      button:disabled { opacity: .48; cursor: default; }
+    `);
+    document.head.append(styles);
+
+    const hint = node('p', 'Напишите хотя бы два слова или обозначения, чтобы открыть образец.', 'study-note');
+    hint.id = 'answer-hint';
+    draft.setAttribute('aria-describedby', hint.id);
+    draft.after(hint);
+
+    const review = node('div', '', 'study-review');
+    const understood = button('Тема понятна');
+    const repeat = button('Нужно повторить');
+    review.append(node('p', 'После сравнения отметьте, как вы поняли тему.'), understood, repeat);
+    answer.append(review);
+
+    const practice = node('section', '', 'study-practice');
+    const taskText = node('p');
+    const taskLabel = node('label', 'Ваше решение');
+    const taskDraft = node('textarea');
+    taskDraft.id = 'practice-draft';
+    taskDraft.rows = 3;
+    taskLabel.htmlFor = taskDraft.id;
+    const taskHint = node('p', 'Запишите проводки и суммы, чтобы открыть разбор.', 'study-note');
+    taskHint.id = 'practice-hint';
+    taskDraft.setAttribute('aria-describedby', taskHint.id);
+    const taskReveal = button('Показать решение', 'primary');
+    const solution = node('p', '', 'answer');
+    solution.id = 'practice-solution';
+    taskReveal.setAttribute('aria-controls', solution.id);
+    practice.append(node('h3', 'Практическая задача'), taskText, taskLabel, taskDraft, taskHint, taskReveal, solution);
+    answer.parentElement.after(practice);
+
+    function setOpen(panel, control, open, label) {
+      panel.hidden = !open;
+      control.setAttribute('aria-expanded', String(open));
+      control.textContent = (open ? 'Скрыть ' : 'Показать ') + label;
+    }
+
+    function toggleCatalog(expanded) {
+      catalog.setAttribute('aria-expanded', String(expanded));
+      const indicator = get('catalog-indicator');
+      if (indicator) indicator.textContent = expanded ? '↑' : '↓';
+      else catalog.textContent = expanded ? 'Все вопросы ▴' : 'Все вопросы ▾';
+    }
+
+    const picks = questions.map((question) => {
+      const pick = button('', 'pick question-pick');
+      const badge = node('span', '', 'tick check');
+      badge.setAttribute('aria-hidden', 'true');
+      pick.append(node('span', String(question.photo), 'muted number'), node('span', question.title), badge);
+      pick.addEventListener('click', () => {
+        toggleCatalog(false);
+        render(question.photo, true);
+      });
+      const li = node('li');
+      li.append(pick);
+      get('question-list').append(li);
+
+      if (question.doc === null) {
+        get('photo-only').textContent = `№ ${question.photo}. ${question.title}.`;
+      } else {
+        const row = node('tr');
+        row.append(node('td', question.photo), node('td', question.doc), node('td', question.title));
+        get('matching-rows').append(row);
+      }
+      return { pick, badge };
+    });
+
+    function refresh() {
+      let written = 0;
+      let known = 0;
+      let revisit = 0;
+
+      questions.forEach((question, index) => {
+        const valid = hasAnswer(state.drafts[question.photo]);
+        const status = valid ? state.reviews[question.photo] : undefined;
+        const { pick, badge } = picks[index];
+        written += Number(valid);
+        known += Number(status === 'known');
+        revisit += Number(status === 'repeat');
+
+        badge.textContent = status === 'known' ? '✓' : status === 'repeat' ? '↻' : valid ? '•' : '';
+        const label = status === 'known' ? 'Тема понятна'
+          : status === 'repeat' ? 'Нужно повторить' : valid ? 'Ответ написан' : '';
+        pick.setAttribute('aria-label', [`№ ${question.photo}. ${question.title}`, label].filter(Boolean).join('. '));
+      });
+
+      progress.max = questions.length;
+      progress.value = known;
+      progressValue.textContent = `${known} из ${questions.length}`;
+      totals.textContent = `Ответы: ${written} · Повторить: ${revisit}`;
+
+      const ready = hasAnswer(draft.value);
+      reveal.disabled = !ready;
+      hint.hidden = ready;
+      if (!ready) setOpen(answer, reveal, false, 'образец');
+      understood.setAttribute('aria-pressed', String(state.reviews[state.active] === 'known'));
+      repeat.setAttribute('aria-pressed', String(state.reviews[state.active] === 'repeat'));
+
+      const taskReady = hasAnswer(taskDraft.value) && /\d/.test(taskDraft.value);
+      taskReveal.disabled = !taskReady;
+      taskHint.hidden = taskReady;
+      if (!taskReady) setOpen(solution, taskReveal, false, 'решение');
+    }
+
+    function render(photo, focus = false) {
+      const index = questions.findIndex((question) => question.photo === photo);
+      if (index < 0) return;
+      const question = questions[index];
+      state.active = photo;
+      heading.textContent = question.title;
+      get('position').textContent = `Вопрос № ${photo}`;
+      get('origin').textContent = question.doc === null ? 'Только на фотографии' : '';
+      get('origin').hidden = question.doc !== null;
+      if (get('topic')) get('topic').textContent = question.topic || '';
+
+      draft.value = state.drafts[photo] ?? '';
+      get('answer-text').replaceChildren(...question.paragraphs.map((text) => node('p', text)));
+      sources.replaceChildren(...question.sources.map(([path, label]) => {
+        const link = node('a', label);
+        link.href = path.startsWith('https://') ? path : `${consultant}${path}/`;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        const item = node('li');
+        item.append(link);
+        return item;
+      }));
+
+      const task = tasks[photo];
+      practice.hidden = !task;
+      taskText.textContent = task?.[0] ?? '';
+      taskDraft.value = state.practice[photo] ?? '';
+      solution.textContent = task?.[1] ?? '';
+      setOpen(answer, reveal, false, 'образец');
+      setOpen(solution, taskReveal, false, 'решение');
+
+      picks.forEach(({ pick }, itemIndex) => {
+        if (itemIndex === index) pick.setAttribute('aria-current', 'true');
+        else pick.removeAttribute('aria-current');
+      });
+      previous.disabled = index === 0;
+      next.disabled = index === questions.length - 1;
+      refresh();
+      if (focus) {
+        save();
+        heading.focus();
+      }
+    }
+
+    function move(step) {
+      const index = questions.findIndex((question) => question.photo === state.active);
+      const target = questions[index + step];
+      if (target) render(target.photo, true);
+    }
+
+    function mark(status) {
+      if (answer.hidden || !hasAnswer(draft.value)) return;
+      state.reviews[state.active] = status;
+      save();
+      refresh();
+    }
+
+    function selectMode(compare) {
+      get('study').hidden = compare;
+      matches.hidden = !compare;
+      get('study-mode').setAttribute('aria-pressed', String(!compare));
+      get('match-mode').setAttribute('aria-pressed', String(compare));
+      (compare ? get('match-heading') : heading).focus();
+    }
+
+    draft.addEventListener('input', () => {
+      state.drafts[state.active] = draft.value;
+      if (!hasAnswer(draft.value)) delete state.reviews[state.active];
+      save();
+      refresh();
+    });
+    taskDraft.addEventListener('input', () => {
+      state.practice[state.active] = taskDraft.value;
+      save();
+      refresh();
+    });
+    reveal.addEventListener('click', () => {
+      if (hasAnswer(draft.value)) setOpen(answer, reveal, answer.hidden, 'образец');
+    });
+    taskReveal.addEventListener('click', () => {
+      if (!taskReveal.disabled) setOpen(solution, taskReveal, solution.hidden, 'решение');
+    });
+    understood.addEventListener('click', () => mark('known'));
+    repeat.addEventListener('click', () => mark('repeat'));
+    previous.addEventListener('click', () => move(-1));
+    next.addEventListener('click', () => move(1));
+    get('study-mode').addEventListener('click', () => selectMode(false));
+    get('match-mode').addEventListener('click', () => selectMode(true));
+    catalog.addEventListener('click', () => {
+      toggleCatalog(catalog.getAttribute('aria-expanded') === 'false');
+    });
+
+    const currentExists = questions.some((question) => question.photo === state.active);
+    render(currentExists ? state.active : questions[0].photo);
 </script>
 </body>
 </html>
