@@ -1,0 +1,765 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f2e9">
+<title>К зачёту · Финансовый и управленческий учёт</title>
+<style>
+  :root {
+    color-scheme: light;
+    --paper: #f5f2e9;
+    --white: #fffcf6;
+    --ink: #24261e;
+    --muted: #605e50;
+    --line: #dfd9cb;
+    --accent: #a53d27;
+    --accent-bg: #f7e6dc;
+    --olive: #444b32;
+    --green: #355a3b;
+    --serif: Georgia, 'Times New Roman', serif;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { scroll-padding-top: 16px; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.53 system-ui, sans-serif; }
+  a { color: var(--accent); text-underline-offset: .2em; }
+  button, textarea { font: inherit; }
+  button { cursor: pointer; }
+  button:disabled { cursor: default; opacity: .46; }
+  :focus-visible { outline: 3px solid #705501; outline-offset: 4px; }
+  .wrap { width: min(1120px, calc(100% - 64px)); margin-inline: auto; }
+  .masthead { border-bottom: 1px solid var(--line); }
+  .toolbar { min-height: 67px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .brand { display: flex; align-items: center; gap: 10px; white-space: nowrap; font-size: .89rem; font-weight: 760; }
+  .brand-icon { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: var(--accent); color: white; font: bold 1.18rem var(--serif); }
+  .modes { display: flex; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 9px; }
+  .mode { background: transparent; border: 0; padding: 6px 12px; color: var(--muted); border-radius: 6px; font-size: .85rem; font-weight: 700; }
+  .mode[aria-pressed="true"] { background: var(--olive); color: white; }
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) 230px; gap: 40px; align-items: end; padding-block: 34px 32px; }
+  .eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .74rem; font-weight: 760; text-transform: uppercase; letter-spacing: .13em; }
+  h1, h2 { font-family: var(--serif); font-weight: 500; letter-spacing: -.042em; line-height: 1.07; }
+  h1 { margin: 0; max-width: 720px; font-size: clamp(2.35rem, 5.3vw, 4.65rem); text-wrap: balance; }
+  .hero-copy { margin: 15px 0 0; color: var(--muted); }
+  .progress-card { padding: 15px 18px 17px; border: 1px solid var(--line); border-radius: 12px; }
+  .progress-copy { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; font-size: .85rem; color: var(--muted); }
+  .progress-copy strong { font: 1.45rem var(--serif); white-space: nowrap; color: var(--ink); }
+  progress { display: block; width: 100%; height: 6px; margin-top: 10px; border: 0; border-radius: 6px; overflow: hidden; background: #e4ded0; color: var(--green); appearance: none; }
+  progress::-webkit-progress-bar { background: #e4ded0; }
+  progress::-webkit-progress-value { background: var(--green); border-radius: 6px; }
+  progress::-moz-progress-bar { background: var(--green); border-radius: 6px; }
+  .study { display: grid; grid-template-columns: 280px minmax(0, 1fr); align-items: start; gap: 22px; }
+  .panel { background: var(--white); border: 1px solid var(--line); border-radius: 15px; }
+  .catalog { padding: 16px 11px 12px; }
+  .catalog-heading { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 0 8px 10px; }
+  .catalog-heading h2 { margin: 0; font: 750 .96rem system-ui, sans-serif; letter-spacing: normal; }
+  .catalog-heading small { color: var(--muted); }
+  .catalog-toggle { display: none; }
+  .question-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 3px; }
+  .question-pick { background: transparent; border: 1px solid transparent; color: var(--ink); width: 100%; display: grid; grid-template-columns: 24px minmax(0, 1fr) 14px; align-items: baseline; gap: 6px; text-align: left; padding: 8px 8px 8px 9px; border-radius: 8px; line-height: 1.36; font-size: .84rem; }
+  .question-pick:hover { background: #f3efe4; }
+  .question-pick[aria-current="true"] { background: var(--accent-bg); border-color: #e9c9b9; }
+  .question-pick .number { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .question-pick[aria-current="true"] .number { color: var(--accent); }
+  .check { color: var(--green); font-weight: 800; }
+  .question { padding: clamp(20px, 4vw, 40px); min-width: 0; }
+  .meta { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; column-gap: 12px; row-gap: 6px; margin-bottom: 17px; color: var(--muted); font-size: .85rem; }
+  .topic { color: var(--accent); font-weight: 750; }
+  .question h2 { margin: 0 0 13px; font-size: clamp(1.95rem, 4vw, 3.25rem); overflow-wrap: anywhere; }
+  .origin { margin: 0; color: var(--muted); font-size: .85rem; }
+  .entry { margin-top: 23px; padding-top: 20px; border-top: 1px solid var(--line); }
+  .entry-header { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .entry-header label { font-weight: 740; }
+  .save { font-size: .78rem; color: var(--muted); }
+  textarea { width: 100%; display: block; min-height: 150px; resize: vertical; padding: 13px 15px; color: var(--ink); background: #faf8f0; border: 1px solid #bcb5a4; border-radius: 9px; font-size: .95rem; }
+  textarea::placeholder { color: #716b5b; }
+  .primary { margin-top: 15px; padding: 10px 15px; border-radius: 8px; border: 1px solid var(--olive); background: var(--olive); color: white; font-weight: 710; font-size: .9rem; }
+  .primary:hover { background: #303720; }
+  .answer { margin-top: 16px; padding: 17px 19px; background: #eff0e5; border: 1px solid #d6dac8; border-radius: 10px; }
+  .answer h3 { margin: 0 0 7px; font-size: 1rem; }
+  .answer p { margin: 0 0 10px; }
+  .refs { margin-top: 14px; border-top: 1px solid #d6dac8; padding-top: 10px; font-size: .84rem; }
+  .refs ul { margin: 4px 0 0; padding-left: 20px; }
+  .refs li + li { margin-top: 4px; }
+  .stepper { display: flex; justify-content: space-between; gap: 8px; margin-top: 23px; padding-top: 15px; border-top: 1px solid var(--line); }
+  .step { padding: 7px 11px; color: var(--ink); background: transparent; border: 1px solid #cfc7b8; border-radius: 8px; font-weight: 690; font-size: .85rem; }
+  .step:hover:enabled { background: var(--paper); }
+  .comparison { padding: clamp(18px, 4vw, 37px); }
+  .comparison h2 { font-size: clamp(1.9rem, 4vw, 2.8rem); margin: 0; }
+  .comparison p { margin: 9px 0 16px; color: var(--muted); }
+  .comparison table { width: 100%; border-collapse: collapse; text-align: left; font-size: .93rem; }
+  .comparison th { color: var(--muted); font-size: .83rem; }
+  .comparison :is(td, th) { padding: 8px; border-bottom: 1px solid var(--line); vertical-align: baseline; }
+  .comparison :is(td, th):not(:last-child) { width: 80px; white-space: nowrap; }
+  .comparison td:last-child { padding-left: 12px; }
+  .comparison h3 { margin: 23px 0 4px; font-size: 1rem; }
+  .comparison p:last-child { margin-bottom: 0; }
+  footer { margin-block: 27px 20px; color: var(--muted); font-size: .80rem; }
+  @media (max-width: 810px) {
+    .wrap { width: calc(100% - 38px); }
+    .study { grid-template-columns: 230px minmax(0, 1fr); gap: 14px; }
+    .hero { grid-template-columns: minmax(0, 1fr) 184px; gap: 16px; }
+  }
+  @media (max-width: 650px) {
+    .wrap { width: calc(100% - 28px); }
+    .toolbar { min-height: 59px; gap: 6px; }
+    .mode { padding-inline: 8px; }
+    .hero { grid-template-columns: 1fr; gap: 14px; padding-block: 24px 18px; }
+    h1 { text-wrap: initial; }
+    .hero-copy { margin-top: 9px; font-size: .93rem; }
+    .progress-card { padding: 7px 12px 10px; }
+    progress { margin-top: 5px; }
+    .study { grid-template-columns: minmax(0, 1fr); gap: 11px; }
+    .catalog { padding: 0; }
+    .catalog-heading { display: none; }
+    .catalog-toggle { display: flex; background: transparent; color: var(--ink); width: 100%; border: 0; padding: 10px 13px; align-items: center; justify-content: space-between; border-radius: 12px; font-weight: 700; font-size: .9rem; }
+    .catalog-toggle[aria-expanded="false"] + .question-list { display: none; }
+    .question-list { padding: 0 9px 10px; max-height: 340px; overflow: auto; }
+    .question h2 { font-size: clamp(1.7rem, 6vw, 2.4rem); }
+    .meta { margin-bottom: 11px; }
+    .entry { margin-top: 16px; padding-top: 14px; }
+    .comparison :is(td, th):not(:last-child) { width: auto; }
+    .comparison td:last-child { padding-left: 4px; }
+  }
+</style>
+</head>
+<body>
+<header class="masthead">
+  <div class="wrap toolbar">
+    <div class="brand"><span class="brand-icon" aria-hidden="true">§</span>К зачёту</div>
+    <nav class="modes" aria-label="Разделы сайта">
+      <button class="mode" id="study-mode" type="button" aria-pressed="true">Тренажёр</button>
+      <button class="mode" id="match-mode" type="button" aria-pressed="false">Совпадения</button>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <div class="hero">
+    <div>
+      <p class="eyebrow">Подготовка к зачёту</p>
+      <h1>Финансовый и управленческий учёт</h1>
+      <p class="hero-copy">Напишите свой ответ, затем сравните его с образцом.</p>
+    </div>
+    <div class="progress-card">
+      <div class="progress-copy"><span>Написано ответов</span><strong id="progress-value">0 из 19</strong></div>
+      <progress id="progress" max="19" value="0" aria-label="Количество написанных ответов"></progress>
+    </div>
+  </div>
+  <div class="study" id="study">
+    <aside class="catalog panel" aria-label="Список вопросов">
+      <div class="catalog-heading"><h2>Вопросы с фотографии</h2><small>19</small></div>
+      <button type="button" class="catalog-toggle" id="catalog-toggle" aria-controls="question-list" aria-expanded="false">Все вопросы <span aria-hidden="true" id="catalog-indicator">↓</span></button>
+      <ol class="question-list" id="question-list"></ol>
+    </aside>
+    <article class="question panel" aria-labelledby="question-heading">
+      <div class="meta"><span class="topic" id="topic"></span><span id="position"></span></div>
+      <h2 tabindex="-1" id="question-heading"></h2>
+      <p class="origin" id="origin"></p>
+      <div class="entry">
+        <div class="entry-header">
+          <label for="draft">Ваш ответ</label><span class="save" id="save"></span>
+        </div>
+        <textarea id="draft" rows="5" placeholder="Напишите ответ своими словами…"></textarea>
+        <button type="button" class="primary" id="reveal" aria-expanded="false" aria-controls="answer">Показать образец</button>
+        <section class="answer" id="answer" aria-labelledby="sample-heading" hidden>
+          <h3 id="sample-heading">Образец ответа</h3>
+          <div id="answer-text"></div>
+          <div class="refs"><strong>Нормативные источники · КонсультантПлюс</strong><ul id="refs"></ul></div>
+        </section>
+      </div>
+      <nav class="stepper" aria-label="Переход между вопросами">
+        <button type="button" class="step" id="previous">← Назад</button>
+        <button type="button" class="step" id="next">Далее →</button>
+      </nav>
+    </article>
+  </div>
+  <section class="comparison panel" id="comparison" aria-labelledby="match-heading" hidden>
+    <h2 tabindex="-1" id="match-heading">18 совпадающих вопросов</h2>
+    <p>Номера взяты из фотографии и DOCX. В таблице — незачёркнутые вопросы, которые есть в обоих списках.</p>
+    <table aria-labelledby="match-heading">
+      <thead><tr><th scope="col">№ на фото</th><th scope="col">№ в DOCX</th><th scope="col">Вопрос</th></tr></thead>
+      <tbody id="matching-rows"></tbody>
+    </table>
+    <h3>Только на фотографии</h3>
+    <p id="photo-only"></p>
+  </section>
+  <noscript>Чтобы писать ответы и открывать образцы, включите JavaScript в браузере.</noscript>
+  <footer>Нормативные ссылки приведены в образцах ответов. Дата сверки — 11 декабря 2026 г.</footer>
+</main>
+<script type="application/json" id="questions">
+[
+  [
+    1,
+    1,
+    "Основы учёта",
+    "Бухгалтерский учёт: определение и значение",
+    [
+      "Бухгалтерский учёт — формирование документированной систематизированной информации об объектах бухгалтерского учёта в соответствии с законом № 402‑ФЗ и составление на её основе бухгалтерской (финансовой) отчётности.",
+      "Учёт показывает, какие ресурсы есть у организации, за счёт каких источников они сформированы и какой финансовый результат получен. Эти данные используют для контроля, анализа и принятия решений. Факты хозяйственной жизни оформляют первичными документами, а данные систематизируют в регистрах."
+    ],
+    [
+      [
+        "https://www.consultant.ru/document/cons_doc_LAW_122855/",
+        "Закон № 402‑ФЗ · ст. 1, 9, 10, 13"
+      ]
+    ]
+  ],
+  [
+    2,
+    2,
+    "Основы учёта",
+    "Объекты бухгалтерского учёта",
+    [
+      "Статья 5 закона № 402‑ФЗ перечисляет семь групп: факты хозяйственной жизни, активы, обязательства, источники финансирования деятельности, доходы, расходы и иные объекты, если они установлены федеральными стандартами.",
+      "Например, получение материалов от поставщика — факт хозяйственной жизни. Материалы становятся активом, а при отсрочке платежа у покупателя возникает обязательство перед поставщиком."
+    ],
+    [
+      [
+        "https://www.consultant.ru/document/cons_doc_LAW_122855/191340d29485de342c21500874ade8ee79843bef/",
+        "Закон № 402‑ФЗ · ст. 5"
+      ]
+    ]
+  ],
+  [
+    3,
+    3,
+    "Основы учёта",
+    "Активы как объект бухгалтерского учёта",
+    [
+      "Активы — экономические ресурсы организации. Примеры: основные средства, запасы, денежные средства и дебиторская задолженность. Конкретные условия признания и правила оценки зависят от вида актива и применимого стандарта.",
+      "В балансе активы подразделяют на оборотные и внеоборотные. Запасы и деньги, доступные для текущих расчётов, обычно относятся к оборотным активам, а производственное оборудование, используемое длительное время, — к внеоборотным."
+    ],
+    [
+      [
+        "https://www.consultant.ru/document/cons_doc_LAW_122855/191340d29485de342c21500874ade8ee79843bef/",
+        "Закон № 402‑ФЗ · ст. 5"
+      ],
+      [
+        "https://www.consultant.ru/document/cons_doc_LAW_472684/dd7d4b27b17233af383fc090740a6df3f8b0fc75/",
+        "ФСБУ 4/2023 · приложение № 3 (баланс)"
+      ],
+      [
+        "https://www.consultant.ru/document/cons_doc_LAW_365338/",
+        "ФСБУ 6/2020 · п. 4"
+      ]
+    ]
+  ],
+  [
+    4,
+    4,
+    "Основы учёта",
+    "Источники финансирования имущества и обязательства (пассив)",
+    [
+      "В пассиве бухгалтерского баланса коммерческой организации отражают капитал и обязательства. Примеры статей капитала — уставный капитал и нераспределённая прибыль. Обязательства включают, среди прочего, кредиты, займы и кредиторскую задолженность.",
+      "Обязательства представляют в балансе как долгосрочные или краткосрочные. Например, долг поставщику за материалы с оплатой через месяц обычно краткосрочный. Итог актива равен сумме капитала и обязательств."
+    ],
+    [
+      [
+        "https://www.consultant.ru/document/cons_doc_LAW_122855/191340d29485de342c21500874ade8ee79843bef/",
+        "Закон № 402‑ФЗ · ст. 5"
+      ],
+      [
+        "https://www.consultant.ru/document/cons_doc_LAW_472684/dd7d4b27b17233af383fc090740a6df3f8b0fc75/",
+        "ФСБУ 4/2023 · приложение № 3 (баланс)"
+      ]
+    ]
+  ],
+  [
+    5,
+    5,
+    "Основы учёта",
+    "Бухгалтерские счета как метод бухгалтерского учёта",
+    [
+      "Счёт группирует сведения об однородных объектах и операциях. У счёта есть две стороны: дебет и кредит. По счёту определяют начальное сальдо, дебетовый и кредитовый обороты за период и конечное сальдо.",
+      "Синтетический учёт даёт обобщённые данные, а аналитический их детализирует. Например, счёт 60 показывает расчёты с поставщиками и подрядчиками, а аналитика раскрывает расчёты по контрагентам и предъявленным счетам. Организация включает нужные счета и субсчета в рабочий план счетов."
+    ],
+    [
+      [
+        "https://www.consultant.ru/document/cons_doc_LAW_122855/4d85ac1b1651e133989ea8e90b0c278b71133817/",
+        "Закон № 402‑ФЗ · ст. 10"
+      ],
+      [
+        "https://www.consultant.ru/document/cons_doc_LAW_29165/",
+        "План счетов и Инструкция · приказ Минфина № 94н"
+      ]
+    ]
+  ],
+  [
+    8,
+    6,
+    "Основы учёта",
+    "Двойная запись как метод бухгалтерского учёта",
+    [
+      "При двойной записи сумму операции отражают по дебету одного счёта и кредиту другого. В сложной проводке счетов может быть больше, при этом общая сумма по дебету равна общей сумме по кредиту. Связь между счетами называется корреспонденцией.",
+      "Пример: оплатили поставщику 30 000 ₽ с расчётного счёта. Проводка Дт 60 Кт 51 — 30 000 ₽. Она показывает уменьшение долга перед поставщиком и списание денег со счёта."
+    ],
+    [
+      [
+        "https://www.consultant.ru/document/cons_doc_LAW_122855/4d85ac1b1651e133989ea8e90b0c278b71133817/",
+        "Закон № 402‑ФЗ · ст. 10, ч. 3"
+      ],
+      [
+        "https://www.consultant.ru/document/cons_doc_LAW_29165/",
+        "Инструкция к Плану счетов · счета 51 и 60"
+      ]
+    ]
+  ],
+  [
+    10,
+    7,
+    "Операции",
+    "Формирование уставного капитала при создании предприятия",
+    [
+      "На примере ООО: уставный капитал складывается из номинальной стоимости долей участников. Общий минимум — 10 000 ₽. Каждый учредитель полностью оплачивает свою долю в установленный срок, максимум за четыре месяца с даты госрегистрации общества.",
+      "После регистрации ООО уставный капитал и задолженность учредителей отражают проводкой Дт 75‑1 Кт 80. При поступлении вклада на расчётный счёт делают Дт 51 Кт 75‑1."
+    ],
+    [
+      [
+        "https://www.consultant.ru/document/cons_doc_LAW_17819/",
+        "Закон об ООО № 14‑ФЗ · ст. 14–16"
+      ],
+      [
+        "https://www.consultant.ru/document/cons_doc_LAW_29165/",
+        "Инструкция к Плану счетов · счета 75 и 80"
+      ]
+    ]
+  ],
+  [
+    11,
+    8,
+    "Операции",
+    "Учёт денежных средств",
+    [
+      "Наличные в кассе учитывают на счёте 50, рубли на расчётных счетах — на счёте 51, средства на валютных счетах — на счёте 52. Поступление отражают по дебету соответствующего денежного счёта, выбытие — по кредиту.",
+      "Кассовые операции организации оформляют приходными и расходными кассовыми ордерами и отражают в кассовой книге по правилам Банка России. Операции по счёту 51 отражают по банковским выпискам и приложенным расчётным документам. Пример: получена оплата от покупателя на расчётный счёт — Дт 51 Кт 62."
+    ],
+    [
+      [
+        "https://www.consultant.ru/document/cons_doc_LAW_163618/",
+        "Указание Банка России № 3210‑У · п. 4.1 и 4.6"
+      ],
+      [
+        "https://www.consultant.ru/document/cons_doc_LAW_29165/",
+        "Инструкция к Плану счетов · счета 50–52 и 62"
+      ]
+    ]
+  ],
+  [
+    12,
+    9,
+    "Операции",
+    "Процесс снабжения: поступление материалов и основных средств",
+    [
+      "Материалы принимают по фактической себестоимости. В неё включают цену приобретения за вычетом возмещаемых налогов, а также затраты на доставку и доведение запасов до состояния и местоположения, необходимых для использования. При прямом учёте на счёте 10 поступление от поставщика отражают Дт 10 Кт 60.",
+      "Затраты на покупку и подготовку основного средства к использованию сначала учитывают как капитальные вложения: например, Дт 08 Кт 60. Когда капитальные вложения завершены и выполнены условия признания основного средства, делают Дт 01 Кт 08."
+    ],
+    [
+      [
+        "https://www.consultant.ru/document/cons_doc_LAW_348523/6e26351bbcd51d60662b4c72d7fbff6658110800/",
+        "ФСБУ 5/2019 · п. 9–12"
+      ],
+      [
+        "https://www.consultant.ru/document/cons_doc_LAW_365338/",
+        "ФСБУ 26/2020 и ФСБУ 6/2020 · признание и оценка"
+      ],
+      [
+        "https://www.consultant.ru/document/cons_doc_LAW_29165/",
+        "Инструкция к Плану счетов · счета 01, 08 и 10"
+      ]
+    ]
+  ],
+  [
+    13,
+    10,
+    "Себестоимость",
+    "Процесс производства: формирование себестоимости продукции, работ и услуг",
+    [
+      "Производственную себестоимость формируют из затрат, связанных с выпуском продукции, выполнением работ или оказанием услуг. Прямые затраты относят к конкретному виду выпуска, а косвенные распределяют обоснованным способом. Затраты, возникшие из-за ненадлежащей организации производства, например сверхнормативный расход материалов, в себестоимость выпуска не включают.",
+      "На счёте 20 накапливают производственные затраты. Пример для выпуска готовой продукции: Дт 20 Кт 10 — отпущены материалы, Дт 20 Кт 70 — начислена зарплата производственным работникам, Дт 43 Кт 20 — принят готовый выпуск по фактической себестоимости при учёте без счёта 40. Остаток счёта 20 показывает незавершённое производство."
+    ],
+    [
+      [
+        "https://www.consultant.ru/document/cons_doc_LAW_348523/6e26351bbcd51d60662b4c72d7fbff6658110800/",
+        "ФСБУ 5/2019 · п. 23–27"
+      ],
+      [
+        "https://www.consultant.ru/document/cons_doc_LAW_29165/",
+        "Инструкция к Плану счетов · счета 20, 40 и 43"
+      ]
+    ]
+  ],
+  [
+    14,
+    11,
+    "Себестоимость",
+    "Материалы как элемент себестоимости продукции, работ и услуг",
+    [
+      "Стоимость сырья и материалов, израсходованных на производство, включают в производственную себестоимость. Материалы, которые можно прямо отнести к конкретному изделию, отражают Дт 20 Кт 10. Для общепроизводственного использования возможна проводка Дт 25 Кт 10 с последующим распределением.",
+      "При отпуске стоимость запасов рассчитывают по себестоимости каждой единицы, по средней себестоимости или методом ФИФО. К запасам со сходными свойствами и характером использования последовательно применяют один и тот же способ."
+    ],
+    [
+      [
+        "https://www.consultant.ru/document/cons_doc_LAW_348523/6e26351bbcd51d60662b4c72d7fbff6658110800/",
+        "ФСБУ 5/2019 · п. 23–25"
+      ],
+      [
+        "https://www.consultant.ru/document/cons_doc_LAW_348523/583797b51a43a9710ba9f4a45a6ff0f4b4e8ad6f/",
+        "ФСБУ 5/2019 · п. 36–40"
+      ],
+      [
+        "https://www.consultant.ru/document/cons_doc_LAW_29165/",
+        "Инструкция к Плану счетов · счета 10, 20 и 25"
+      ]
+    ]
+  ],
+  [
+    15,
+    12,
+    "Себестоимость",
+    "Амортизация основных средств как элемент себестоимости продукции, работ и услуг",
+    [
+      "Амортизация — погашение стоимости основного средства на протяжении срока полезного использования. Способ выбирают по характеру потребления экономических выгод. Для амортизируемых объектов применяют линейный способ, способ уменьшаемого остатка или способ пропорционально количеству продукции либо объёму работ — в зависимости от того, как определён срок полезного использования.",
+      "Амортизация оборудования, используемого для конкретного вида продукции, может отражаться Дт 20 Кт 02. Амортизацию оборудования общего назначения можно сначала учесть на счёте 25 и затем распределить."
+    ],
+    [
+      [
+        "https://www.consultant.ru/document/cons_doc_LAW_365338/2e2e48b4dba67dccd27367bd27f6c39604fa6a58/",
+        "ФСБУ 6/2020 · п. 27–37"
+      ],
+      [
+        "https://www.consultant.ru/document/cons_doc_LAW_348523/6e26351bbcd51d60662b4c72d7fbff6658110800/",
+        "ФСБУ 5/2019 · п. 23–25"
+      ],
+      [
+        "https://www.consultant.ru/document/cons_doc_LAW_29165/",
+        "Инструкция к Плану счетов · счета 02, 20 и 25"
+      ]
+    ]
+  ],
+  [
+    16,
+    13,
+    "Себестоимость",
+    "Заработная плата как элемент себестоимости продукции, работ и услуг",
+    [
+      "Заработная плата включает вознаграждение за труд, компенсационные и стимулирующие выплаты. Её устанавливают трудовым договором в соответствии с действующей у работодателя системой оплаты труда.",
+      "В себестоимость включают начисленную оплату труда, связанную с производством. Примеры: Дт 20 Кт 70 — начислена зарплата за изготовление конкретной продукции, Дт 25 Кт 70 — начислена зарплата общепроизводственному персоналу с последующим распределением. Удержание НДФЛ отражают отдельно: Дт 70 Кт 68."
+    ],
+    [
+      [
+        "https://www.consultant.ru/document/cons_doc_LAW_34683/",
+        "Трудовой кодекс РФ · ст. 129 и 135"
+      ],
+      [
+        "https://www.consultant.ru/document/cons_doc_LAW_348523/6e26351bbcd51d60662b4c72d7fbff6658110800/",
+        "ФСБУ 5/2019 · п. 23–25"
+      ],
+      [
+        "https://www.consultant.ru/document/cons_doc_LAW_29165/",
+        "Инструкция к Плану счетов · счета 20, 25, 68 и 70"
+      ]
+    ]
+  ],
+  [
+    17,
+    15,
+    "Себестоимость",
+    "Отчисления на социальное страхование как элемент себестоимости продукции, работ и услуг",
+    [
+      "Страховые взносы на выплаты производственным работникам входят в затраты на производство. Работодатель рассчитывает их по соответствующей базе и тарифу. Взносы по единому тарифу регулирует глава 34 НК РФ, взносы от несчастных случаев на производстве и профзаболеваний — закон № 125‑ФЗ.",
+      "Начисление взносов за работников основного производства: Дт 20 Кт 69. За общепроизводственный персонал: Дт 25 Кт 69. Взносы начисляются за счёт работодателя, а их отнесение на себестоимость связано с назначением соответствующих затрат на труд."
+    ],
+    [
+      [
+        "https://www.consultant.ru/document/cons_doc_LAW_28165/",
+        "Налоговый кодекс РФ · ст. 419–421, 425, 431"
+      ],
+      [
+        "https://www.consultant.ru/document/cons_doc_LAW_19559/",
+        "Закон № 125‑ФЗ · ст. 20.1–22"
+      ],
+      [
+        "https://www.consultant.ru/document/cons_doc_LAW_348523/6e26351bbcd51d60662b4c72d7fbff6658110800/",
+        "ФСБУ 5/2019 · п. 23–25"
+      ],
+      [
+        "https://www.consultant.ru/document/cons_doc_LAW_29165/",
+        "Инструкция к Плану счетов · счёт 69"
+      ]
+    ]
+  ],
+  [
+    18,
+    16,
+    "Себестоимость",
+    "Формирование себестоимости продукции по элементам затрат",
+    [
+      "Затраты, связанные с производством, группируют по экономическому содержанию: материальные затраты, затраты на оплату труда, отчисления на социальные нужды, амортизация и прочие затраты. Пример прочих производственных затрат — услуги сторонней организации по ремонту цехового оборудования.",
+      "Экономические элементы показывают, какие ресурсы израсходованы. Для калькуляции конкретного выпуска организация устанавливает перечень статей затрат. При расчёте фактической себестоимости выпуска из затрат на незавершённое производство на начало периода и затрат за период вычитают остаток незавершённого производства на конец периода, если других списаний нет.",
+      "ФСБУ 10/2026 «Расходы» применяется начиная с отчётности за 2027 год. Группировка производственной себестоимости приведена по ФСБУ 5/2019."
+    ],
+    [
+      [
+        "https://www.consultant.ru/document/cons_doc_LAW_348523/6e26351bbcd51d60662b4c72d7fbff6658110800/",
+        "ФСБУ 5/2019 · п. 23–27"
+      ],
+      [
+        "https://www.consultant.ru/document/cons_doc_LAW_12508/",
+        "ПБУ 10/99 · п. 8 (для отчётности за 2026 год)"
+      ],
+      [
+        "https://www.consultant.ru/document/cons_doc_LAW_29165/",
+        "Инструкция к Плану счетов · счёт 20"
+      ],
+      [
+        "https://www.consultant.ru/document/cons_doc_LAW_538482/",
+        "ФСБУ 10/2026 · сроки применения"
+      ]
+    ]
+  ],
+  [
+    21,
+    19,
+    "Отчётность",
+    "Процесс реализации: формирование финансового результата",
+    [
+      "При обычной продаже выручку признают, когда выполнены условия её признания. По ПБУ 9/99 среди этих условий — право на выручку, определимость её суммы и расходов, уверенность в увеличении экономических выгод и переход права собственности на товар либо принятие работ или оказание услуги. Прибыль или убыток от продаж определяют как разницу между выручкой без НДС и других аналогичных обязательных платежей и связанными с продажей расходами.",
+      "Пример проводок: Дт 62 Кт 90‑1 — отражена выручка, Дт 90‑2 Кт 43 — списана себестоимость продукции, Дт 90‑3 Кт 68 — начислен НДС, если операция облагается. Результат от продаж за месяц списывают с субсчёта 90‑9 на счёт 99: прибыль — Дт 90‑9 Кт 99, убыток — Дт 99 Кт 90‑9.",
+      "ПБУ 9/99 применяется к отчётности за 2026 год при отсутствии досрочного применения ФСБУ 9/2025 «Доходы». Новый стандарт обязателен начиная с отчётности за 2027 год."
+    ],
+    [
+      [
+        "https://www.consultant.ru/document/cons_doc_LAW_6208/",
+        "ПБУ 9/99 · п. 3, 5, 6 и 12"
+      ],
+      [
+        "https://www.consultant.ru/document/cons_doc_LAW_511967/",
+        "ФСБУ 9/2025 · сроки применения"
+      ],
+      [
+        "https://www.consultant.ru/document/cons_doc_LAW_29165/",
+        "Инструкция к Плану счетов · счета 90 и 99"
+      ],
+      [
+        "https://www.consultant.ru/document/cons_doc_LAW_12508/",
+        "ПБУ 10/99 · п. 19 (для отчётности за 2026 год)"
+      ],
+      [
+        "https://www.consultant.ru/document/cons_doc_LAW_472684/67080979ff526c2ce6182128af23f86e056c8e01/",
+        "ФСБУ 4/2023 · приложение № 4 (отчёт о финансовых результатах)"
+      ]
+    ]
+  ],
+  [
+    22,
+    20,
+    "Отчётность",
+    "Бухгалтерский баланс: значение и содержание",
+    [
+      "Бухгалтерский баланс показывает финансовое положение организации на отчётную дату. По балансу видно, какими активами располагает организация, каков её капитал и сколько она должна.",
+      "В полной форме баланса коммерческой организации пять разделов: внеоборотные активы, оборотные активы, капитал, долгосрочные обязательства и краткосрочные обязательства. Итог актива равен итогу пассива. Например, покупка материалов с отсрочкой платежа увеличивает запасы в активе и долг поставщику в пассиве."
+    ],
+    [
+      [
+        "https://www.consultant.ru/document/cons_doc_LAW_122855/5864bb6f56b1eb0fb1ada8aac90fa2990e8ef58b/",
+        "Закон № 402‑ФЗ · ст. 13"
+      ],
+      [
+        "https://www.consultant.ru/document/cons_doc_LAW_472684/dd7d4b27b17233af383fc090740a6df3f8b0fc75/",
+        "ФСБУ 4/2023 · приложение № 3 (баланс)"
+      ]
+    ]
+  ],
+  [
+    23,
+    21,
+    "Отчётность",
+    "Отчёт о финансовых результатах: значение и содержание",
+    [
+      "Отчёт о финансовых результатах раскрывает доходы и расходы организации за отчётный период и показывает, как сформировалась прибыль или убыток.",
+      "Основные показатели полной формы: выручка, себестоимость продаж, валовая прибыль или убыток, коммерческие и управленческие расходы, прибыль или убыток от продаж, прочие доходы и расходы, прибыль или убыток от продолжающейся деятельности до налогообложения, налог на прибыль, результат прекращаемой деятельности и чистая прибыль или убыток. Отдельно показывают совокупный финансовый результат."
+    ],
+    [
+      [
+        "https://www.consultant.ru/document/cons_doc_LAW_122855/5864bb6f56b1eb0fb1ada8aac90fa2990e8ef58b/",
+        "Закон № 402‑ФЗ · ст. 13"
+      ],
+      [
+        "https://www.consultant.ru/document/cons_doc_LAW_472684/67080979ff526c2ce6182128af23f86e056c8e01/",
+        "ФСБУ 4/2023 · приложение № 4 (отчёт о финансовых результатах)"
+      ],
+      [
+        "https://www.consultant.ru/document/cons_doc_LAW_472684/ccefd00864415982a8c8c320ffd6a3ecf19ec919/",
+        "ФСБУ 4/2023 · приложение № 4, страница 2"
+      ]
+    ]
+  ],
+  [
+    24,
+    null,
+    "Отчётность",
+    "Бухгалтерская (финансовая) отчётность как метод бухгалтерского учёта",
+    [
+      "Отчётность обобщает данные бухгалтерских регистров. Она даёт достоверное представление о финансовом положении на отчётную дату, финансовом результате и движении денежных средств за отчётный период. Эти сведения используют для принятия экономических решений.",
+      "Годовая отчётность коммерческой организации в общем случае состоит из бухгалтерского баланса, отчёта о финансовых результатах и приложений к ним. К приложениям относятся отчёт об изменениях капитала, отчёт о движении денежных средств и пояснения. Состав и детализация зависят от применимых требований, в том числе от права на упрощённую отчётность."
+    ],
+    [
+      [
+        "https://www.consultant.ru/document/cons_doc_LAW_122855/",
+        "Закон № 402‑ФЗ · ст. 13 и 14"
+      ],
+      [
+        "https://www.consultant.ru/document/cons_doc_LAW_472684/d04a815c2e2f098ca6654bb9b4671cf11ef35bdb/",
+        "ФСБУ 4/2023 · раздел II (состав отчётности)"
+      ]
+    ]
+  ]
+]
+</script>
+<script>
+  'use strict';
+
+  const byId = (id) => document.getElementById(id);
+  const questions = JSON.parse(byId('questions').textContent).map(
+    ([photo, doc, topic, title, paragraphs, sources]) => ({ photo, doc, topic, title, paragraphs, sources })
+  );
+  const storageKey = 'uchet-zachet-photo-v1';
+  let drafts = {};
+  let canSave = true;
+  try {
+    drafts = JSON.parse(localStorage.getItem(storageKey)) || {};
+  } catch {
+    canSave = false;
+  }
+  let activeIndex = 0;
+
+  const heading = byId('question-heading');
+  const draft = byId('draft');
+  const reveal = byId('reveal');
+  const catalogToggle = byId('catalog-toggle');
+  const previous = byId('previous');
+  const next = byId('next');
+  const studyMode = byId('study-mode');
+  const matchMode = byId('match-mode');
+
+  function element(tag, value) {
+    const node = document.createElement(tag);
+    node.textContent = value;
+    return node;
+  }
+
+  function setCatalog(expanded) {
+    catalogToggle.setAttribute('aria-expanded', String(expanded));
+    byId('catalog-indicator').textContent = expanded ? '↑' : '↓';
+  }
+
+  const picks = questions.map((question, index) => {
+    const button = element('button', '');
+    button.className = 'question-pick';
+    button.type = 'button';
+    const number = element('span', String(question.photo).padStart(2, '0'));
+    number.className = 'number';
+    const check = element('span', '');
+    check.className = 'check';
+    button.append(number, element('span', question.title), check);
+    button.addEventListener('click', () => {
+      setCatalog(false);
+      selectQuestion(index, true);
+    });
+    const row = element('li', '');
+    row.append(button);
+    byId('question-list').append(row);
+    return { button, check };
+  });
+
+  function showAnswer(open) {
+    byId('answer').hidden = !open;
+    reveal.setAttribute('aria-expanded', String(open));
+    reveal.textContent = open ? 'Скрыть образец' : 'Показать образец';
+  }
+
+  function updateProgress() {
+    let count = 0;
+    questions.forEach((question, index) => {
+      const completed = Boolean(drafts[question.photo]?.trim());
+      const { check, button } = picks[index];
+      check.textContent = completed ? '✓' : '';
+      button.setAttribute('aria-label',
+        `№ ${question.photo}. ${question.title}${completed ? '. Ответ написан' : ''}`);
+      count += Number(completed);
+    });
+    byId('progress').value = count;
+    byId('progress-value').textContent = `${count} из ${questions.length}`;
+    byId('save').textContent = canSave ? 'Автосохранение в этом браузере' : 'Ответы хранятся до закрытия страницы';
+  }
+
+  function selectQuestion(index, focus = false) {
+    activeIndex = index;
+    const question = questions[index];
+    heading.textContent = question.title;
+    byId('topic').textContent = question.topic;
+    byId('position').textContent = `Вопрос ${index + 1} из ${questions.length}`;
+    byId('origin').textContent = question.doc === null
+      ? `№ ${question.photo} на фото · только на фотографии`
+      : `№ ${question.photo} на фото · № ${question.doc} в DOCX`;
+    draft.value = drafts[question.photo] || '';
+    byId('answer-text').replaceChildren(...question.paragraphs.map((text) => element('p', text)));
+    byId('refs').replaceChildren(...question.sources.map(([url, label]) => {
+      const link = element('a', label);
+      link.href = url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      const row = element('li', '');
+      row.append(link);
+      return row;
+    }));
+    showAnswer(false);
+    picks.forEach(({ button }, itemIndex) => {
+      if (itemIndex === index) button.setAttribute('aria-current', 'true');
+      else button.removeAttribute('aria-current');
+    });
+    previous.disabled = index === 0;
+    next.disabled = index === questions.length - 1;
+    if (focus) heading.focus();
+  }
+
+  function selectMode(showMatches) {
+    studyMode.setAttribute('aria-pressed', String(!showMatches));
+    matchMode.setAttribute('aria-pressed', String(showMatches));
+    byId('study').hidden = showMatches;
+    byId('comparison').hidden = !showMatches;
+    if (showMatches) byId('match-heading').focus();
+    else heading.focus();
+  }
+
+  for (const question of questions) {
+    if (question.doc === null) {
+      byId('photo-only').textContent = `№ ${question.photo}. ${question.title}.`;
+      continue;
+    }
+    const row = element('tr', '');
+    row.append(element('td', question.photo), element('td', question.doc), element('td', question.title));
+    byId('matching-rows').append(row);
+  }
+
+  draft.addEventListener('input', () => {
+    drafts[questions[activeIndex].photo] = draft.value;
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(drafts));
+    } catch {
+      canSave = false;
+    }
+    updateProgress();
+  });
+  catalogToggle.addEventListener('click', () => setCatalog(catalogToggle.getAttribute('aria-expanded') === 'false'));
+  reveal.addEventListener('click', () => showAnswer(byId('answer').hidden));
+  previous.addEventListener('click', () => selectQuestion(activeIndex - 1, true));
+  next.addEventListener('click', () => selectQuestion(activeIndex + 1, true));
+  studyMode.addEventListener('click', () => selectMode(false));
+  matchMode.addEventListener('click', () => selectMode(true));
+
+  selectQuestion(activeIndex);
+  updateProgress();
+</script>
+</body>
+</html>
